@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repaso Ciencias Naturales - 6º Primaria</title>
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --warning: #f59e0b;
+      --border: #dbe4ef;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 45%, #eef2ff 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 36px 18px 22px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 3rem);
+      color: #0f172a;
+    }
+
+    header p {
+      margin: 12px auto 0;
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .app {
+      width: min(1060px, calc(100% - 28px));
+      margin: 0 auto 44px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(219, 228, 239, 0.95);
+      box-shadow: var(--shadow);
+      border-radius: 28px;
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    .topbar {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-wrap {
+      width: 100%;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .progress {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      border-radius: inherit;
+      transition: width 0.35s ease;
+    }
+
+    .score-pill {
+      white-space: nowrap;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 800;
+    }
+
+    .question-card {
+      padding: 24px;
+    }
+
+    .question-number {
+      color: var(--primary);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      margin: 0 0 20px;
+      font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+      line-height: 1.35;
+    }
+
+    .answers {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 16px 18px;
+      border-radius: 18px;
+      text-align: left;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      align-items: start;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .answer-btn:disabled {
+      cursor: default;
+    }
+
+    .letter {
+      width: 30px;
+      height: 30px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e2e8f0;
+      font-weight: 900;
+      color: #334155;
+      flex-shrink: 0;
+    }
+
+    .answer-btn.correct {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    .answer-btn.correct .letter {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .answer-btn.wrong {
+      background: var(--error-bg);
+      border-color: var(--error);
+    }
+
+    .answer-btn.wrong .letter {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    .feedback {
+      min-height: 58px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      font-weight: 750;
+      line-height: 1.45;
+      display: none;
+      margin-bottom: 18px;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--success-bg);
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.bad {
+      background: var(--error-bg);
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button.main {
+      appearance: none;
+      border: 0;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 13px 18px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.22);
+    }
+
+    button.main:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    button.main:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button.secondary {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    button.secondary:hover {
+      background: #f8fafc;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .results {
+      display: none;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .result-emoji {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+
+    .results h2 {
+      font-size: clamp(1.7rem, 3vw, 2.6rem);
+      margin: 0 0 10px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 24px auto;
+      max-width: 820px;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 12px;
+    }
+
+    .result-box strong {
+      display: block;
+      font-size: 2rem;
+      color: #0f172a;
+    }
+
+    .result-box span {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .review {
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .review h3 {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .review-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .review-item strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .review-item.ok {
+      border-left: 6px solid var(--success);
+    }
+
+    .review-item.bad {
+      border-left: 6px solid var(--error);
+    }
+
+    .start-screen {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+    }
+
+    .start-screen h2 {
+      margin: 0 0 10px;
+      font-size: clamp(1.45rem, 2.5vw, 2.2rem);
+    }
+
+    .rules {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.65;
+      font-weight: 650;
+    }
+
+    .mascot {
+      background: linear-gradient(135deg, #dbeafe, #dcfce7);
+      border-radius: 26px;
+      padding: 24px;
+      text-align: center;
+      border: 1px solid #bfdbfe;
+    }
+
+    .mascot .icon {
+      font-size: 4rem;
+      margin-bottom: 8px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 760px) {
+      .topbar,
+      .start-screen,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .score-pill {
+        justify-self: start;
+      }
+
+      .question-card,
+      .results,
+      .start-screen {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Repaso de Ciencias Naturales</h1>
+    <p>Unidades 4 y 5 · 6º de Primaria. Responde cada pregunta y comprueba al momento si has acertado.</p>
+  </header>
+
+  <main class="app">
+    <section class="panel">
+      <div id="startScreen" class="start-screen">
+        <div>
+          <h2>¿Preparado/a para estudiar?</h2>
+          <ul class="rules">
+            <li>Hay 40 preguntas tipo test.</li>
+            <li>Cuando respondas, sabrás si está bien o mal.</li>
+            <li>Si fallas, verás la respuesta correcta.</li>
+            <li>Al final tendrás tus aciertos, el porcentaje y la nota sobre 10.</li>
+          </ul>
+          <br />
+          <button class="main" onclick="startQuiz()">Empezar repaso</button>
+        </div>
+        <div class="mascot" aria-hidden="true">
+          <div class="icon">🧪🌍</div>
+          <h3>Materia, rocas y Tierra</h3>
+          <p class="hint">Lee con calma antes de contestar. ¡Cada pregunta cuenta!</p>
+        </div>
+      </div>
+
+      <div id="quizScreen" class="hidden">
+        <div class="topbar">
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span id="progressText">Pregunta 1 de 40</span>
+              <span id="answeredText">Respondidas: 0</span>
+            </div>
+            <div class="progress" aria-label="Progreso del cuestionario">
+              <div id="progressBar" class="progress-bar"></div>
+            </div>
+          </div>
+          <div id="scorePill" class="score-pill">Aciertos: 0</div>
+        </div>
+
+        <article class="question-card">
+          <div id="questionNumber" class="question-number"></div>
+          <h2 id="questionText" class="question-text"></h2>
+          <div id="answers" class="answers"></div>
+          <div id="feedback" class="feedback" role="status"></div>
+          <div class="actions">
+            <span id="hint" class="hint">Elige una respuesta.</span>
+            <div>
+              <button class="secondary" onclick="resetQuiz()">Reiniciar</button>
+              <button id="nextBtn" class="main" onclick="nextQuestion()" disabled>Siguiente</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <section id="resultsScreen" class="results">
+        <div id="resultEmoji" class="result-emoji">🎉</div>
+        <h2>Resultado final</h2>
+        <p id="resultMessage" class="hint"></p>
+
+        <div class="result-grid">
+          <div class="result-box">
+            <strong id="finalScore">0/40</strong>
+            <span>Aciertos</span>
+          </div>
+          <div class="result-box">
+            <strong id="finalPercent">0%</strong>
+            <span>Porcentaje</span>
+          </div>
+          <div class="result-box">
+            <strong id="finalGrade">0</strong>
+            <span>Nota sobre 10</span>
+          </div>
+        </div>
+
+        <button class="main" onclick="resetQuiz()">Volver a intentarlo</button>
+
+        <div class="review">
+          <h3>Repaso de respuestas</h3>
+          <div id="reviewList"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "¿Qué es la materia?",
+        options: ["Todo lo que tiene masa y energía.", "Todo lo que tiene masa y volumen.", "Todo lo que tiene forma y color."],
+        correct: 1
+      },
+      {
+        text: "¿Qué son las propiedades generales de la materia?",
+        options: ["Permiten describir cualquier tipo de materia.", "Permiten diferenciar unos tipos de otros.", "Son propiedades específicas de cada tipo de materia."],
+        correct: 0
+      },
+      {
+        text: "¿Qué es el volumen?",
+        options: ["La medida de la cantidad de materia que tiene un cuerpo.", "La medida del espacio que ocupa un cuerpo.", "La temperatura de un cuerpo."],
+        correct: 1
+      },
+      {
+        text: "¿Qué propiedades de la materia son generales?",
+        options: ["Masa y volumen.", "Longitud y superficie.", "Color y temperatura."],
+        correct: 0
+      },
+      {
+        text: "¿Qué son las propiedades específicas de la materia?",
+        options: ["Características que se pueden medir.", "Características que permiten diferenciar unas sustancias de otras.", "Características que describen cualquier tipo de materia."],
+        correct: 1
+      },
+      {
+        text: "¿En qué unidades se expresa la densidad?",
+        options: ["En gramos (g).", "En kilogramos (kg).", "En kilogramos por metro cúbico (kg/m³) o gramos por centímetro cúbico (g/cm³)."],
+        correct: 2
+      },
+      {
+        text: "¿Qué propiedad específica tiene relación con la densidad?",
+        options: ["Dureza.", "Flotabilidad.", "Elasticidad."],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se calcula la densidad de un objeto irregular?",
+        options: ["Densidad = Masa × Volumen.", "Densidad = Masa / Volumen.", "Densidad = Volumen / Masa."],
+        correct: 1
+      },
+      {
+        text: "¿Qué se necesita para calcular la densidad de un objeto irregular?",
+        options: ["Solo la masa del objeto.", "Solo el volumen del objeto.", "Tanto la masa como el volumen del objeto."],
+        correct: 2
+      },
+      {
+        text: "¿Cómo está formada la materia?",
+        options: ["Por partículas diminutas llamadas átomos.", "Por partículas diminutas llamadas moléculas.", "Por partículas diminutas llamadas electrones."],
+        correct: 0
+      },
+      {
+        text: "¿Qué son las moléculas?",
+        options: ["La unidad básica que compone la materia.", "La unión de varios átomos.", "La unión de varios electrones."],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se puede clasificar la materia según su estado de agregación?",
+        options: ["En sólidos, líquidos y gases.", "En duros, blandos y gaseosos.", "En elementos y compuestos."],
+        correct: 0
+      },
+      {
+        text: "¿Qué otro estado de agregación menciona el texto además de sólidos, líquidos y gases?",
+        options: ["Estado de fusión.", "Estado de evaporación.", "Estado de plasma."],
+        correct: 2
+      },
+      {
+        text: "¿Qué son las sustancias puras?",
+        options: ["Sustancias compuestas por un único tipo de átomos.", "Sustancias compuestas por varios tipos de átomos.", "Sustancias que pueden mezclarse con otras."],
+        correct: 0
+      },
+      {
+        text: "¿Qué tipo de propiedades específicas tienen las sustancias puras?",
+        options: ["Propiedades variables.", "Propiedades específicas que no cambian.", "Propiedades generales."],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se llaman las mezclas que se pueden distinguir los componentes que las forman?",
+        options: ["Homogéneas.", "Heterogéneas.", "Disoluciones."],
+        correct: 1
+      },
+      {
+        text: "¿Qué son las aleaciones?",
+        options: ["Mezclas de dos o más metales.", "Mezclas de un metal y un no metal.", "Mezclas de gases."],
+        correct: 0
+      },
+      {
+        text: "¿Cómo se pueden separar los componentes de una mezcla?",
+        options: ["Por métodos químicos.", "Por métodos físicos.", "Por métodos biológicos."],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se explican las características de los líquidos?",
+        options: ["Porque las uniones entre los átomos que los forman son muy fuertes.", "Porque las uniones entre los átomos que los forman no son muy fuertes.", "Porque las uniones entre los átomos que los forman son muy débiles."],
+        correct: 1
+      },
+      {
+        text: "¿Qué se puede afirmar sobre los cambios de estado de la materia?",
+        options: ["Son irreversibles.", "Son variaciones reversibles del estado sólido, líquido o gaseoso.", "Solo se producen cuando la materia se transforma químicamente."],
+        correct: 1
+      },
+      {
+        text: "¿Cuál es el subsistema de la Tierra formado por el conjunto de seres vivos?",
+        options: ["Atmósfera", "Biosfera", "Geosfera"],
+        correct: 1
+      },
+      {
+        text: "¿Qué capa de la geosfera está compuesta por rocas tan calientes que pueden fluir?",
+        options: ["Corteza", "Manto", "Núcleo"],
+        correct: 1
+      },
+      {
+        text: "¿De qué materiales está compuesto principalmente el núcleo de la Tierra?",
+        options: ["Rocas rígidas", "Agua y gas", "Hierro y otros metales"],
+        correct: 2
+      },
+      {
+        text: "¿Cuál de estos procesos permite la relación entre los elementos del sistema terrestre?",
+        options: ["El magnetismo terrestre", "El ciclo del agua", "El movimiento de rotación"],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se define a un material sólido, natural, con composición química determinada y estructura interna ordenada?",
+        options: ["Mineral", "Roca", "Sedimento"],
+        correct: 0
+      },
+      {
+        text: "¿Qué características diferencian a los distintos tipos de rocas?",
+        options: ["Su color y su brillo", "Su peso y su tamaño", "Su composición, su textura y su origen"],
+        correct: 2
+      },
+      {
+        text: "¿Cómo se llaman las rocas que se forman a partir de rocas fundidas del interior de la Tierra?",
+        options: ["Magmáticas", "Sedimentarias", "Metamórficas"],
+        correct: 0
+      },
+      {
+        text: "¿Qué tipo de rocas se originan por sedimentos depositados en el fondo de lagos y mares?",
+        options: ["Magmáticas", "Sedimentarias", "Metamórficas"],
+        correct: 1
+      },
+      {
+        text: "¿Qué procesos relacionan la biosfera con la atmósfera según el texto?",
+        options: ["Erupciones volcánicas", "El ciclo del agua", "La fotosíntesis y la respiración"],
+        correct: 2
+      },
+      {
+        text: "¿Cómo se forman las rocas metamórficas?",
+        options: ["Por el enfriamiento de magma en la superficie", "Por rocas existentes calentadas y aplastadas en zonas profundas", "Por la acumulación de granos de arena en los ríos"],
+        correct: 1
+      },
+      {
+        text: "¿Cómo se llaman las masas de rocas fundidas que se forman en algunas zonas del manto?",
+        options: ["Plutones", "Magmas", "Sedimentos"],
+        correct: 1
+      },
+      {
+        text: "¿Qué estructura se forma si el magma logra alcanzar la superficie terrestre?",
+        options: ["Un volcán", "Un plutón", "Una falla"],
+        correct: 0
+      },
+      {
+        text: "¿Por qué las rocas volcánicas como la pumita tienen cristales que no se ven a simple vista?",
+        options: ["Porque se enfrían muy lentamente", "Porque se solidifican rápidamente", "Porque están compuestas solo por metales"],
+        correct: 1
+      },
+      {
+        text: "¿Cuál de las siguientes es una roca plutónica con cristales bien visibles?",
+        options: ["Basalto", "Pizarra", "Granito"],
+        correct: 2
+      },
+      {
+        text: "¿Qué fenómeno se produce por la rotura brusca de una gran masa de roca en la corteza?",
+        options: ["Un terremoto", "Una meteorización", "Un sedimento"],
+        correct: 0
+      },
+      {
+        text: "¿Qué nombre recibe el mecanismo que desmenuza las rocas debido a cambios de temperatura o seres vivos?",
+        options: ["Transporte", "Meteorización", "Sedimentación"],
+        correct: 1
+      },
+      {
+        text: "¿Cuál es el resultado directo del transporte de fragmentos sueltos por la superficie?",
+        options: ["La formación de magma", "El desgaste o erosión de los relieves", "La creación de cristales grandes"],
+        correct: 1
+      },
+      {
+        text: "¿En qué tipo de rocas se pueden encontrar fósiles petrificados?",
+        options: ["Rocas metamórficas", "Rocas plutónicas", "Rocas sedimentarias"],
+        correct: 2
+      },
+      {
+        text: "¿Qué proceso da lugar a la pizarra y al mármol sin que la roca llegue a fundirse?",
+        options: ["La formación de rocas metamórficas", "La sedimentación en capas", "La erupción volcánica"],
+        correct: 0
+      },
+      {
+        text: "¿Cómo se disponen los materiales en las rocas sedimentarias tras su compactación?",
+        options: ["En cristales entrelazados", "En capas", "En forma de masa líquida"],
+        correct: 1
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let userAnswers = [];
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultsScreen = document.getElementById("resultsScreen");
+    const questionNumber = document.getElementById("questionNumber");
+    const questionText = document.getElementById("questionText");
+    const answers = document.getElementById("answers");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const hint = document.getElementById("hint");
+    const progressText = document.getElementById("progressText");
+    const answeredText = document.getElementById("answeredText");
+    const progressBar = document.getElementById("progressBar");
+    const scorePill = document.getElementById("scorePill");
+
+    function startQuiz() {
+      startScreen.classList.add("hidden");
+      resultsScreen.classList.remove("show");
+      quizScreen.classList.remove("hidden");
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      const q = questions[currentQuestion];
+
+      questionNumber.textContent = `Pregunta ${currentQuestion + 1}`;
+      questionText.textContent = q.text;
+      answers.innerHTML = "";
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      nextBtn.disabled = true;
+      hint.textContent = "Elige una respuesta.";
+      nextBtn.textContent = currentQuestion === questions.length - 1 ? "Ver resultado" : "Siguiente";
+
+      q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "answer-btn";
+        button.type = "button";
+        button.innerHTML = `<span class="letter">${String.fromCharCode(65 + index)}</span><span>${option}</span>`;
+        button.onclick = () => selectAnswer(index, button);
+        answers.appendChild(button);
+      });
+
+      updateTopbar();
+    }
+
+    function selectAnswer(selectedIndex, selectedButton) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentQuestion];
+      const buttons = document.querySelectorAll(".answer-btn");
+      const isCorrect = selectedIndex === q.correct;
+
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === q.correct) button.classList.add("correct");
+      });
+
+      if (isCorrect) {
+        score++;
+        feedback.className = "feedback show ok";
+        feedback.textContent = "¡Correcto! Muy bien.";
+      } else {
+        selectedButton.classList.add("wrong");
+        feedback.className = "feedback show bad";
+        feedback.textContent = `No es correcto. La respuesta correcta es: ${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}`;
+      }
+
+      userAnswers[currentQuestion] = {
+        selected: selectedIndex,
+        correct: q.correct,
+        isCorrect
+      };
+
+      nextBtn.disabled = false;
+      hint.textContent = isCorrect ? "Puedes pasar a la siguiente pregunta." : "Lee la respuesta correcta antes de continuar.";
+      updateTopbar();
+    }
+
+    function nextQuestion() {
+      if (!answered) return;
+
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showResults();
+      }
+    }
+
+    function updateTopbar() {
+      const answeredCount = userAnswers.filter(Boolean).length;
+      const progressPercent = (answeredCount / questions.length) * 100;
+
+      progressText.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+      answeredText.textContent = `Respondidas: ${answeredCount}`;
+      progressBar.style.width = `${progressPercent}%`;
+      scorePill.textContent = `Aciertos: ${score}`;
+    }
+
+    function showResults() {
+      quizScreen.classList.add("hidden");
+      resultsScreen.classList.add("show");
+
+      const total = questions.length;
+      const percentage = Math.round((score / total) * 100);
+      const grade = ((score / total) * 10).toFixed(2);
+
+      document.getElementById("finalScore").textContent = `${score}/${total}`;
+      document.getElementById("finalPercent").textContent = `${percentage}%`;
+      document.getElementById("finalGrade").textContent = grade;
+
+      const resultEmoji = document.getElementById("resultEmoji");
+      const resultMessage = document.getElementById("resultMessage");
+
+      if (percentage >= 90) {
+        resultEmoji.textContent = "🏆";
+        resultMessage.textContent = "¡Excelente! Dominas muy bien el tema.";
+      } else if (percentage >= 70) {
+        resultEmoji.textContent = "🎉";
+        resultMessage.textContent = "¡Buen trabajo! Repasa las preguntas falladas para mejorar todavía más.";
+      } else if (percentage >= 50) {
+        resultEmoji.textContent = "💪";
+        resultMessage.textContent = "Vas por buen camino. Conviene volver a repasar las respuestas incorrectas.";
+      } else {
+        resultEmoji.textContent = "📚";
+        resultMessage.textContent = "Necesitas estudiar un poco más. Repite el cuestionario y fíjate en las respuestas correctas.";
+      }
+
+      buildReview();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function buildReview() {
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+
+      questions.forEach((q, index) => {
+        const answer = userAnswers[index];
+        const item = document.createElement("div");
+        item.className = `review-item ${answer.isCorrect ? "ok" : "bad"}`;
+
+        const selectedText = q.options[answer.selected];
+        const correctText = q.options[q.correct];
+
+        item.innerHTML = `
+          <strong>${index + 1}. ${q.text}</strong>
+          <div>Tu respuesta: ${String.fromCharCode(65 + answer.selected)}) ${selectedText}</div>
+          <div>Respuesta correcta: ${String.fromCharCode(65 + q.correct)}) ${correctText}</div>
+        `;
+        reviewList.appendChild(item);
+      });
+    }
+
+    function resetQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      answered = false;
+      userAnswers = [];
+      resultsScreen.classList.remove("show");
+      quizScreen.classList.remove("hidden");
+      startScreen.classList.add("hidden");
+      showQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
